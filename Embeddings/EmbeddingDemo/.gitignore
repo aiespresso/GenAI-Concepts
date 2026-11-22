@@ -1,4 +1,7 @@
 bin/
 obj/
 .env
-desktop.ini
+
+# Windows system files
+Thumbs.db
+Desktop.ini

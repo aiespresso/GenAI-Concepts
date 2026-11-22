@@ -1,0 +1,11 @@
+# Windows system files
+Thumbs.db
+[Dd]esktop.ini
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Environment files
+.env
+.env.*
