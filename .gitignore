@@ -9,3 +9,13 @@ Thumbs.db
 # Environment files
 .env
 .env.*
+# Build output and local files
+[Bb]in/
+[Oo]bj/
+.env
+[Dd]esktop.ini
+[Tt]humbs.db
+
+# Generated similarity reports
+helpdesk-live.html
+helpdesk-example.html

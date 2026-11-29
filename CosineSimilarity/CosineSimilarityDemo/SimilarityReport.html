@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosine Similarity | AI Espresso</title>
+<style>
+:root{color-scheme:dark;--bg:#09152c;--panel:#10203b;--line:#2b3e5d;--ink:#f4f8ff;--muted:#b6c5de;--query:#55e1fa;--doc:#c7adff;--projection:#ffd18a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Segoe UI,Arial,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:30px 36px 42px}
+.brand{font-size:12px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+h1{font-size:34px;letter-spacing:-.025em;margin:13px 0 20px;font-weight:650}
+.query{background:#10263e;border-left:4px solid var(--query);border-radius:0 10px 10px 0;padding:14px 20px;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.1em;font-weight:700;color:var(--muted);text-transform:uppercase}
+.query .eyebrow{color:var(--query)}
+.query p{font-size:26px;margin:6px 0 0}
+.layout{display:grid;grid-template-columns:365px minmax(0,1fr);gap:24px;align-items:start}
+h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.list{display:grid;gap:10px}
+.result{font:inherit;text-align:left;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);color:var(--ink)}
+.result:hover{border-color:var(--doc)}
+.result[aria-pressed=true]{background:#202d4d;border:2px solid var(--doc);padding:13px 15px}
+.result:focus-visible,summary:focus-visible{outline:3px solid var(--query);outline-offset:3px}
+.result-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.doc-id{font-size:14px;font-weight:700}
+.score{font-size:26px;line-height:1;color:var(--doc);font-weight:650}
+.result p{font-size:15px;line-height:1.45;margin:9px 0 10px}
+.result-angle{font-size:13px;color:var(--muted)}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px}
+.selected-text{font-size:20px;line-height:1.4;margin:7px 0 0;min-height:56px}
+.metrics{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:15px 0}
+.metric .value{font-size:37px;font-weight:650;line-height:1.1}
+.metric:first-child .value{color:var(--doc)}
+.metric span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.equation{font-size:16px;color:var(--muted)}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{font-family:Segoe UI,Arial,sans-serif}
+.caption{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
+.explanation{border-top:1px solid var(--line);padding-top:14px;font-size:15px;line-height:1.55;margin:14px 0 0}
+.source{font-size:12px;color:var(--muted);margin:18px 0 0;line-height:1.5}
+details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 18px;color:var(--muted);font-size:14px;line-height:1.6}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+details p{margin:12px 0 3px}
+code{font-family:Consolas,monospace;color:var(--ink)}
+.read-source{font-size:14px;color:var(--muted);margin:18px 0 0}
+@media(max-width:800px){
+main{padding:22px 18px}.layout{grid-template-columns:1fr}.list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+h1{font-size:28px}.query p{font-size:23px}.stage{padding:18px}.selected-text{min-height:0}
+}
+@media(max-width:450px){.list{grid-template-columns:1fr}.metrics{flex-wrap:wrap}.metric .value{font-size:31px}.equation{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">AI ESPRESSO / GENERATIVE AI CONCEPTS</div>
+<h1>What does a similarity score look like?</h1>
+<section class="query" aria-label="Search query">
+<div class="eyebrow">Query</div>
+<p id="query"></p>
+</section>
+<div class="layout">
+<aside>
+<h2>Choose a document to compare</h2>
+<div class="list" id="list"></div>
+</aside>
+<section class="stage" aria-label="Selected query and document comparison">
+<div class="eyebrow" id="selected-id"></div>
+<p class="selected-text" id="selected-text"></p>
+<div class="metrics" aria-live="polite">
+<div class="metric"><div class="value" id="score"></div><span>cosine similarity</span></div>
+<div class="equation" id="equation"></div>
+<div class="metric"><div class="value" id="angle"></div><span>angle to query</span></div>
+</div>
+<svg id="diagram" viewBox="0 0 640 355" role="img" aria-labelledby="diagram-title diagram-description">
+<title id="diagram-title">Angle between the query and selected document</title>
+<desc id="diagram-description"></desc>
+<defs>
+<marker id="query-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 Z" fill="#55e1fa"/>
+</marker>
+<marker id="doc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 Z" fill="#c7adff"/>
+</marker>
+</defs>
+<!-- A separate plane is reconstructed for each query/document pair. -->
+<path d="M 130 270 A 190 190 0 0 1 510 270" stroke="#2b3e5d" stroke-width="1.5" fill="none" stroke-dasharray="5 7"/>
+<line x1="113" y1="270" x2="528" y2="270" stroke="#2b3e5d" stroke-width="1.5"/>
+<text x="130" y="331" text-anchor="middle" fill="#b6c5de" font-size="13">−1</text>
+<text x="320" y="331" text-anchor="middle" fill="#b6c5de" font-size="13">0</text>
+<text x="510" y="331" text-anchor="middle" fill="#b6c5de" font-size="13">1</text>
+<line id="projection-guide" stroke="#ffd18a" stroke-width="1.4" stroke-dasharray="4 5"/>
+<line id="projection" y1="294" y2="294" x1="320" stroke="#ffd18a" stroke-width="4" stroke-linecap="round"/>
+<line x1="320" y1="270" x2="510" y2="270" stroke="#55e1fa" stroke-width="5" marker-end="url(#query-arrow)"/>
+<line id="document-arrow" x1="320" y1="270" stroke="#c7adff" stroke-width="5" marker-end="url(#doc-arrow)"/>
+<path id="angle-arc" stroke="#b6c5de" stroke-width="1.5" fill="none"/>
+<text id="angle-label" text-anchor="middle" fill="#f4f8ff" font-size="17" paint-order="stroke" stroke="#10203b" stroke-width="7" stroke-linejoin="round"></text>
+<circle cx="320" cy="270" r="4.5" fill="#f4f8ff"/>
+<text x="527" y="272" fill="#55e1fa" font-size="17" font-weight="700">Query</text>
+<text id="document-label" fill="#c7adff" font-size="17" font-weight="700"></text>
+<text id="projection-label" y="313" text-anchor="middle" fill="#ffd18a" font-size="14"></text>
+</svg>
+<p class="caption">Pairwise angle view. Both arrows have length 1. Each selection uses its own plane and preserves the angle between that document and the query.</p>
+<p class="explanation" id="explanation"></p>
+</section>
+</div>
+<p class="source" id="source"></p>
+<details>
+<summary>How the score becomes this drawing</summary>
+<p>The C# app compares the complete query and document embeddings using <code>cosine = dot product / (query length × document length)</code>. For the drawing, it converts that score to an angle using <code>angle = acos(cosine)</code>.</p>
+<p>We place the query unit arrow at <code>(1, 0)</code> and the document unit arrow at <code>(cos θ, sin θ)</code>. Their angle matches the angle between the full vectors. The gold segment shows the document arrow's projection onto the query direction. Its signed length equals the cosine score.</p>
+<p>This drawing uses equivalent unit arrows for a single pair. The original embedding coordinates have many components. Comparing two documents with each other requires their own cosine calculation.</p>
+</details>
+<p class="read-source">The score helps decide what to read first. Open the original document to check whether it solves the problem.</p>
+</main>
+<script id="report-data" type="application/json">__REPORT_DATA__</script>
+<script>
+"use strict";
+const report = JSON.parse(document.getElementById("report-data").textContent);
+const rows = report.results;
+const byId = id => document.getElementById(id);
+byId("query").textContent = report.query;
+byId("source").textContent = report.source;
+
+// Build selectable results with textContent so supplied text is displayed safely.
+rows.forEach((row, index) => {
+    const button = document.createElement("button");
+    button.className = "result";
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-label", "Compare query with document " + row.Id);
+    button.dataset.id = row.Id;
+    const heading = document.createElement("div");
+    heading.className = "result-top";
+    const label = document.createElement("span");
+    label.className = "doc-id";
+    label.textContent = (index + 1) + " / DOCUMENT " + row.Id;
+    const score = document.createElement("span");
+    score.className = "score";
+    score.textContent = row.Score.toFixed(3);
+    heading.append(label, score);
+    const text = document.createElement("p");
+    text.textContent = row.Text;
+    const angle = document.createElement("div");
+    angle.className = "result-angle";
+    angle.textContent = row.AngleDegrees.toFixed(1) + "° to query";
+    button.append(heading, text, angle);
+    button.addEventListener("click", () => selectDocument(index));
+    byId("list").append(button);
+});
+
+// Render one independent query/document plane using the full-precision cosine score.
+function selectDocument(index) {
+    const row = rows[index];
+    const score = Math.max(-1, Math.min(1, row.Score));
+    const theta = Math.acos(score);
+    const ox = 320, oy = 270, radius = 190, arcRadius = 69;
+    const x = ox + radius * Math.cos(theta);
+    const y = oy - radius * Math.sin(theta);
+    byId("selected-id").textContent = "QUERY COMPARED WITH DOCUMENT " + row.Id;
+    byId("selected-text").textContent = row.Text;
+    byId("score").textContent = score.toFixed(3);
+    byId("angle").textContent = row.AngleDegrees.toFixed(1) + "°";
+    byId("equation").textContent = "cos(" + row.AngleDegrees.toFixed(1) + "°) ≈ " + score.toFixed(3);
+    byId("diagram-description").textContent = "Query points right. Document " + row.Id
+        + " makes an angle of approximately " + row.AngleDegrees.toFixed(1)
+        + " degrees with it. Cosine similarity is " + score.toFixed(3) + ".";
+    byId("document-arrow").setAttribute("x2", x);
+    byId("document-arrow").setAttribute("y2", y);
+    const label = byId("document-label");
+    label.setAttribute("x", x + (score < 0 ? -12 : 12));
+    label.setAttribute("y", y - 15);
+    label.setAttribute("text-anchor", score < 0 ? "end" : "start");
+    label.textContent = "Document " + row.Id;
+    const arcEndX = ox + arcRadius * Math.cos(theta);
+    const arcEndY = oy - arcRadius * Math.sin(theta);
+    byId("angle-arc").setAttribute("d", theta < 1e-9 ? "" :
+        "M " + (ox + arcRadius) + " " + oy + " A " + arcRadius + " " + arcRadius
+        + " 0 0 0 " + arcEndX + " " + arcEndY);
+    const angleLabel = byId("angle-label");
+    angleLabel.setAttribute("x", ox + 108 * Math.cos(theta / 2));
+    angleLabel.setAttribute("y", oy - 108 * Math.sin(theta / 2));
+    angleLabel.textContent = row.AngleDegrees.toFixed(1) + "°";
+    byId("projection-guide").setAttribute("x1", x);
+    byId("projection-guide").setAttribute("x2", x);
+    byId("projection-guide").setAttribute("y1", y);
+    byId("projection-guide").setAttribute("y2", 294);
+    byId("projection").setAttribute("x2", x);
+    byId("projection-label").setAttribute("x", (ox + x) / 2);
+    byId("projection-label").textContent = score.toFixed(3);
+    const closest = rows[0];
+    byId("explanation").textContent = row.Score === closest.Score
+        ? "Document " + row.Id + " has the highest cosine score and the smallest angle to the query in this set. Start by reading it."
+        : "Document " + row.Id + " makes a larger angle to the query than document "
+            + closest.Id + " does, so it receives a lower cosine score and appears later in the ranking.";
+    document.querySelectorAll(".result").forEach((button, i) =>
+        button.setAttribute("aria-pressed", String(i === index)));
+}
+selectDocument(0);
+</script>
+</body>
+</html>

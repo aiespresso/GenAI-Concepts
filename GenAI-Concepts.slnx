@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/CosineSimilarity/">
+    <Project Path="CosineSimilarity/CosineSimilarityDemo/CosineSimilarityDemo.csproj" />
+  </Folder>
+  <Folder Name="/Embeddings/">
+    <Project Path="Embeddings/EmbeddingDemo/EmbeddingDemo.csproj" />
+  </Folder>
+</Solution>
