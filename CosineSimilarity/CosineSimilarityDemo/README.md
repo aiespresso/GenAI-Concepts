@@ -3,7 +3,7 @@
 [![Cosine Similarity — From Vector Angles to Text Similarity][hero-image]][cosine-video]
 
 This project contains the C# sample code for
-[Cosine Similarity — From Vector Angles to Text Similarity][cosine-video]
+[Cosine Similarity — From Vector Angles to Text Similarity][https://youtu.be/E1zZfSWsuWI?si=DaRKKgrnAi4Affk3]
 on [AI Espresso (@aiespresso)](https://www.youtube.com/@aiespresso).
 
 Explore vector directions, dot products, and vector lengths with a small
