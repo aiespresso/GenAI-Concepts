@@ -189,4 +189,4 @@ from disk.
 
 <!-- TODO: Replace the cosine-video URL below with the published Cosine Similarity video URL. -->
 <!-- Temporary placeholder supplied by the creator: the previous Embeddings video. -->
-[cosine-video]: https://youtu.be/ID4Flt5HvrA
+[cosine-video]: https://youtu.be/E1zZfSWsuWI
